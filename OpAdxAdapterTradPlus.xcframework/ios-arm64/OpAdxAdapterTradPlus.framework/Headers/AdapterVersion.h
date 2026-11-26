@@ -1,3 +1,3 @@
 #import <Foundation/Foundation.h>
 
-static NSString * const kOpAdxTradPlusAdapterVersion = @"2.15.0.0";
+static NSString * const kOpAdxTradPlusAdapterVersion = @"2.16.0.0";
