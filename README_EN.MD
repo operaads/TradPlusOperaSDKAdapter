@@ -396,7 +396,7 @@ For a complete sample project, see:
 ## Technical Support
 
 - 📧 Email: chenl@opera.com
-- 📖 Documentation: [Opera Ads iOS SDK Documentation]
+- 📖 Documentation: [Opera Ads iOS SDK Documentation](https://doc.oa.opera.com/publisher/app/sdk/ios/)
 - 🐛 Issue Tracker: [GitHub Issues](https://github.com/operaads/TradPlusOperaSDKAdapter/issues)
 
 ## License

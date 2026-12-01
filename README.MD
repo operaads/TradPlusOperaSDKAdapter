@@ -396,7 +396,7 @@ A: 确保在 TradPlus 后台为 Banner 广告位配置了正确的尺寸（320x5
 ## 技术支持
 
 - 📧 Email: chenl@opera.com
-- 📖 文档: [Opera Ads iOS SDK 文档]
+- 📖 文档: [Opera Ads iOS SDK 文档](https://doc.oa.opera.com/publisher/app/sdk/ios/)
 - 🐛 问题反馈: [GitHub Issues](https://github.com/operaads/TradPlusOperaSDKAdapter/issues)
 
 ## 许可证
