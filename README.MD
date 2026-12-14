@@ -8,6 +8,43 @@ Opera Ads SDK 的 TradPlus 聚合平台自定义适配器。
 
 [English](README_EN.MD) | 简体中文
 
+## ⚠️ 重要通知：CocoaPods 集成方式变更（自 2.16.1.0 起）
+
+### 发生了什么
+
+CocoaPods 官方公共仓库 **Trunk 已于 2026-12-02 起永久转为只读**，不再接受任何新 pod 或已有 pod 的新版本（详见 [CocoaPods 官方公告](https://blog.cocoapods.org/CocoaPods-Specs-Repo/)）。因此：
+
+- **TradPlusOperaSDKAdapter 在 Trunk 上的最后一个版本为 `2.16.0.0`**，其依赖的 **OpAdxSdk 最后一个版本为 `2.16.0`**。从 `2.16.1.0` 起，二者都无法再通过 `pod 'xxx', '版本号'` 的方式直接安装。
+- 已发布到 Trunk 的历史版本**不受影响**，仍可照常安装。
+- CocoaPods 工具本身并未被禁用，`pod install` 依然可用；TradPlus 等聚合平台 SDK 仍按原方式安装，只有 Opera Ads 的两个 pod 需要改为 **git 引用**。
+
+### CocoaPods 用户：如何使用 2.16.1.0 及以后版本
+
+在 `Podfile` 中将 `OpAdxSdk` 和本适配器都改为 git 地址 + tag：
+
+```ruby
+# 改动前（从 Trunk 获取）：
+# pod 'OpAdxSdk', '2.16.0'
+# pod 'TradPlusOperaSDKAdapter', '2.16.0.0'
+
+# 改动后（从 GitHub 获取）：
+pod 'OpAdxSdk', :git => 'https://github.com/operaads/iOS-sdk.git', :tag => '2.16.1'
+pod 'TradPlusOperaSDKAdapter', :git => 'https://github.com/operaads/TradPlusOperaSDKAdapter.git', :tag => '2.16.1.0'
+```
+
+然后执行 `pod install`（如果之前安装过，可执行 `pod update OpAdxSdk TradPlusOperaSDKAdapter`）。
+
+注意事项：
+
+- **`OpAdxSdk` 必须在 Podfile 中显式以 git 方式声明**。适配器的 podspec 依赖 `OpAdxSdk 2.16.1`，而该版本不在 Trunk 上；如果只写适配器一行，`pod install` 会报 `None of your spec sources contain a spec satisfying the dependency: OpAdxSdk (= 2.16.1)`。
+- 两个 tag 需要配套：适配器 `2.16.1.0` 对应 OpAdxSdk `2.16.1`（适配器版本号的前三位即为所需的 OpAdxSdk 版本）。
+- git 引用**不支持 `~>` 等版本范围**，每次升级需手动修改两处 `:tag`。
+
+### 未来方向：转向 Swift Package Manager
+
+由于 CocoaPods 生态已停止更新，Opera Ads iOS SDK 整体将逐步转向 **Swift Package Manager**。`OpAdxSdk` 已支持 SPM（见 [iOS-sdk](https://github.com/operaads/iOS-sdk)），适配器的 SPM 接入方式会在后续版本中提供并在本 README 中更新；在此之前，请使用上述 git 引用方式。
+
+
 ## 概述
 
 TradPlusOperaSDKAdapter 是一个自定义聚合适配器，使 Opera Advertising SDK (OpAdxSdk) 能够与 TradPlus 聚合平台无缝集成。该适配器将 Opera Ads SDK 的回调桥接到 TradPlus 的聚合回调，实现通过 TradPlus 平台进行广告投放。
@@ -24,7 +61,7 @@ TradPlusOperaSDKAdapter 是一个自定义聚合适配器，使 Opera Advertisin
 
 - iOS 13.0+
 - TradPlus SDK 15.1.1+
-- OpAdxSdk 2.16.0
+- OpAdxSdk 2.16.1
 - Xcode 16.0+
 
 ## 安装
@@ -38,10 +75,10 @@ TradPlusOperaSDKAdapter 是一个自定义聚合适配器，使 Opera Advertisin
 pod 'TradPlusAdSDK', '>= 15.1.1'
 
 # Opera Ads SDK
-pod 'OpAdxSdk', '2.16.0'
+pod 'OpAdxSdk', :git => 'https://github.com/operaads/iOS-sdk.git', :tag => '2.16.1'
 
 # Opera Ads TradPlus 适配器
-pod 'TradPlusOperaSDKAdapter', '2.16.0.0'
+pod 'TradPlusOperaSDKAdapter', :git => 'https://github.com/operaads/TradPlusOperaSDKAdapter.git', :tag => '2.16.1.0'
 ```
 
 然后运行：
@@ -334,6 +371,10 @@ Opera Ads 支持通过 TradPlus 进行 C2S（Client-to-Server）竞价：
 适配器会自动处理竞价胜负通知，无需额外代码。
 
 ## 版本历史
+
+### 2.16.1.0 (2026-12-14)
+- 升级依赖 OpAdxSdk 至 2.16.1
+- CocoaPods Trunk 已只读，CocoaPods 集成改为 git 引用方式（见文档顶部“重要通知”）
 
 ### 2.16.0.0 (2026-11-26)
 - 升级依赖 OpAdxSdk 至 2.16.0
