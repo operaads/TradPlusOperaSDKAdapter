@@ -42,7 +42,7 @@ pod 'TradPlusOperaSDKAdapter', :git => 'https://github.com/operaads/TradPlusOper
 
 ### 未来方向：转向 Swift Package Manager
 
-由于 CocoaPods 生态已停止更新，Opera Ads iOS SDK 整体将逐步转向 **Swift Package Manager**。`OpAdxSdk` 已支持 SPM（见 [iOS-sdk](https://github.com/operaads/iOS-sdk)），适配器的 SPM 接入方式会在后续版本中提供并在本 README 中更新；在此之前，请使用上述 git 引用方式。
+由于 CocoaPods 生态已停止更新，Opera Ads iOS SDK 整体将逐步转向 **Swift Package Manager**。**自 `2.16.1.0` 起，本适配器已支持 SPM**（SPM 版本号为 `2.16.100`，对应规则见下方[安装 > Swift Package Manager](#swift-package-manager推荐)）。推荐新接入以及有条件迁移的项目直接使用 SPM；CocoaPods git 引用方式在过渡期内继续维护。
 
 
 ## 概述
@@ -65,6 +65,59 @@ TradPlusOperaSDKAdapter 是一个自定义聚合适配器，使 Opera Advertisin
 - Xcode 16.0+
 
 ## 安装
+
+### Swift Package Manager（推荐）
+
+自 `2.16.1.0` 起支持 Swift Package Manager。
+
+#### 版本号对应关系
+
+SPM 只支持三段式语义化版本（`x.y.z`），而适配器沿用四段式版本号 `A.B.C.D`（前三段即所依赖的 OpAdxSdk 版本，第四段为适配器自身的修订号）。参照 Google Mobile Ads 官方适配器的做法，SPM 版本号按 **`A.B.(C×100+D)`** 映射：
+
+| 适配器版本（CocoaPods tag） | SPM 版本（SPM tag） | 依赖的 OpAdxSdk |
+|---|---|---|
+| `2.16.1.0` | `2.16.100` | `2.16.1` |
+| `2.16.1.1`（示例） | `2.16.101` | `2.16.1` |
+| `2.17.0.0`（示例） | `2.17.0` | `2.17.0` |
+
+两种 tag 指向同一份 xcframework，只是写法不同；SPM 会自动忽略四段式 tag。
+
+#### 在 Xcode 中添加
+
+1. 选择 **File > Add Package Dependencies...**
+2. 输入仓库地址：
+   ```
+   https://github.com/operaads/TradPlusOperaSDKAdapter
+   ```
+3. Dependency Rule 选择 **Exact Version**，填入 `2.16.100`
+4. 将 `TradPlusOperaSDKAdapter` 添加到 App target。`OpAdxSdk`（精确为 `2.16.1`）和 TradPlus SDK（`TradPlusAdSDK`）会作为依赖自动引入，**无需单独添加**
+5. 在 App target 的 **Build Settings > Other Linker Flags** 中添加 **`-ObjC`**（必需）
+
+#### 在 Package.swift 中添加
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/operaads/TradPlusOperaSDKAdapter", exact: "2.16.100")
+],
+targets: [
+    .target(
+        name: "YourApp",
+        dependencies: [
+            .product(name: "TradPlusOperaSDKAdapter", package: "TradPlusOperaSDKAdapter")
+        ]
+    )
+]
+```
+
+#### 注意事项
+
+- **必须添加 `-ObjC`**：适配器是静态库，由 TradPlus 在运行时按类名加载，代码中不会直接引用。不加 `-ObjC` 时链接器会把适配器的类裁掉，运行时 TradPlus 找不到 Opera 适配器，表现为广告无法填充。
+- **TradPlus SDK 版本范围**：SPM 方式会从 [TradPlusAdSDK-SPM](https://github.com/tradplus/TradPlusAdSDK-SPM) 拉取 `TradPlusAdSDK`，允许的版本范围为 `15.7.0 ..< 16.0.0`。如果你的工程已经通过 SPM 引入了 TradPlus SDK，版本需落在该范围内。
+- **不要混用 CocoaPods 和 SPM**：同一个 SDK（OpAdxSdk、TradPlus SDK、本适配器）只能选一种方式集成，否则会出现重复符号。
+- **从 CocoaPods 迁移**：从 `Podfile` 删除 `OpAdxSdk` 和 `TradPlusOperaSDKAdapter`（如果 TradPlus SDK 也改用 SPM，一并删除）并执行 `pod install`，再按上面的步骤添加 SPM 依赖。注意 `-ObjC` 原本可能是由 CocoaPods 的 xcconfig 自动带上的，迁移后需要在 App target 中手动添加。
+
+> TradPlus 官方 SPM 包最早只提供 15.7.0，因此 SPM 方式要求 TradPlusAdSDK ≥ 15.7.0（CocoaPods 方式仍支持 15.1.1+）。
+
 
 ### CocoaPods
 
@@ -375,6 +428,7 @@ Opera Ads 支持通过 TradPlus 进行 C2S（Client-to-Server）竞价：
 ### 2.16.1.0 (2026-12-14)
 - 升级依赖 OpAdxSdk 至 2.16.1
 - CocoaPods Trunk 已只读，CocoaPods 集成改为 git 引用方式（见文档顶部“重要通知”）
+- 新增 Swift Package Manager 支持，SPM 版本号为 `2.16.100`
 
 ### 2.16.0.0 (2026-11-26)
 - 升级依赖 OpAdxSdk 至 2.16.0
